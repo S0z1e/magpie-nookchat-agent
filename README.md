@@ -11,6 +11,8 @@ Switch the agent off and every key goes back to what it was.
 
 ## Install
 
+**[Open in Magpie](https://usemagpie.ai/p/github/S0z1e/magpie-nookchat-agent)** · opens the plugin's page in magpie (`magpie://plugin?name=github:S0z1e/magpie-nookchat-agent`); nothing is installed until you press Install.
+
 Straight from GitHub, no npm needed:
 
 ```sh
