@@ -6,6 +6,9 @@
   "files": ["agent.js", "icon.svg", "README.md"],
   "keywords": ["magpie", "magpie-plugin", "agent", "nookchat", "nookcode"],
   "license": "MIT",
+  "scripts": {
+    "test": "node --test agent.test.mjs"
+  },
   "publishConfig": {
     "access": "public"
   },

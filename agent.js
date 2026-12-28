@@ -36,11 +36,48 @@ const PROVIDER = "magpie";
 // high), so map magpie's reasoning levels onto those.
 const EFFORT = { low: "low", medium: "medium", med: "medium", high: "high", xhigh: "high", max: "high" };
 
+function modalityList(value) {
+  return Array.isArray(value) ? value : null;
+}
+
+function inputModalities(m) {
+  if (m.modalities && Array.isArray(m.modalities.input)) return m.modalities.input;
+  return (
+    modalityList(m.inputs) ||
+    modalityList(m.InputModalities) ||
+    modalityList(m.input_modalities) ||
+    modalityList(m.inputModalities) ||
+    modalityList(m.modalities) ||
+    modalityList(m.input)
+  );
+}
+
+function hasModality(list, kind) {
+  if (!list) return false;
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (typeof item === "string" && (item === kind || item.indexOf(kind + "/") === 0)) return true;
+  }
+  return false;
+}
+
+// nookcode sends video attachments only for models whose input lists "video",
+// and accepts only text/image/video there; models without video keep the old list.
+function modelInput(m) {
+  const list = inputModalities(m);
+  if (hasModality(list, "video") || m.video === true) {
+    const images = Array.isArray(m.images) ? m.images.length > 0 : Boolean(m.images);
+    return images || hasModality(list, "image") ? ["text", "image", "video"] : ["text", "video"];
+  }
+  return Array.isArray(m.images) ? (m.images.length ? ["text", "image"] : null) : (m.images ? ["text", "image"] : null);
+}
+
 function modelEntry(m) {
   const entry = { id: m.id, name: m.name ?? m.id };
   if (m.context) entry.contextWindow = m.context;
   if (m.output) entry.maxTokens = m.output;
-  if (Array.isArray(m.images) ? m.images.length : m.images) entry.input = ["text", "image"];
+  const input = modelInput(m);
+  if (input) entry.input = input;
   const efforts = (m.efforts ?? []).map((e) => EFFORT[e]).filter(Boolean);
   if (efforts.length) {
     entry.reasoning = true;
